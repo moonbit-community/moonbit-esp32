@@ -293,6 +293,100 @@ async fn write_json_object(file_path : String, obj : Map[String, Json]) -> Unit 
 }
 
 ///|
+fn strip_line_comments(text : String) -> String {
+  let sb = StringBuilder()
+  let len = text.length()
+  let mut i = 0
+  let mut chunk_start = 0
+  let mut in_string = false
+  let mut escaped = false
+  while i < len {
+    let c = text.code_unit_at(i).to_int()
+    if in_string {
+      if escaped {
+        escaped = false
+      } else if c == '\\'.to_int() {
+        escaped = true
+      } else if c == '"'.to_int() {
+        in_string = false
+      }
+      i += 1
+    } else if c == '"'.to_int() {
+      in_string = true
+      i += 1
+    } else if c == '/'.to_int() &&
+      i + 1 < len &&
+      text.code_unit_at(i + 1).to_int() == '/'.to_int() {
+      sb.write_view(text[chunk_start:i])
+      i += 2
+      while i < len && text.code_unit_at(i).to_int() != '\n'.to_int() {
+        i += 1
+      }
+      chunk_start = i
+    } else {
+      i += 1
+    }
+  }
+  sb.write_view(text[chunk_start:len])
+  sb.to_string()
+}
+
+///|
+fn strip_trailing_commas(text : String) -> String {
+  let sb = StringBuilder()
+  let len = text.length()
+  let mut i = 0
+  let mut chunk_start = 0
+  let mut in_string = false
+  let mut escaped = false
+  while i < len {
+    let c = text.code_unit_at(i).to_int()
+    if in_string {
+      if escaped {
+        escaped = false
+      } else if c == '\\'.to_int() {
+        escaped = true
+      } else if c == '"'.to_int() {
+        in_string = false
+      }
+      i += 1
+    } else if c == '"'.to_int() {
+      in_string = true
+      i += 1
+    } else if c == ','.to_int() {
+      let mut j = i + 1
+      while j < len &&
+            (
+              text.code_unit_at(j).to_int() == ' '.to_int() ||
+              text.code_unit_at(j).to_int() == '\t'.to_int() ||
+              text.code_unit_at(j).to_int() == '\n'.to_int() ||
+              text.code_unit_at(j).to_int() == '\r'.to_int()
+            ) {
+        j += 1
+      }
+      if j < len &&
+        (
+          text.code_unit_at(j).to_int() == '}'.to_int() ||
+          text.code_unit_at(j).to_int() == ']'.to_int()
+        ) {
+        sb.write_view(text[chunk_start:i])
+        chunk_start = i + 1
+      }
+      i += 1
+    } else {
+      i += 1
+    }
+  }
+  sb.write_view(text[chunk_start:len])
+  sb.to_string()
+}
+
+///|
+fn parse_moon_pkg_json(text : String) -> Json raise {
+  @json.parse(strip_trailing_commas(strip_line_comments(text)))
+}
+
+///|
 async fn read_module_name(app_root_dir : String) -> String {
   let mod_path = "\{app_root_dir}/moon.mod"
   if @fs.exists(mod_path) {
@@ -301,11 +395,13 @@ async fn read_module_name(app_root_dir : String) -> String {
       let trimmed = line.trim()
       if trimmed.has_prefix("name") {
         match trimmed.split_once("=") {
-          Some((lhs, rhs)) if lhs.trim() == "name" =>
-            match @json.parse(rhs.trim()) {
+          Some((lhs, rhs)) if lhs.trim() == "name" => {
+            let rhs_clean = strip_line_comments(rhs.to_owned()).trim()
+            match @json.parse(rhs_clean) {
               String(name) => return name
               _ => fail("Invalid string 'name' in \{mod_path}")
             }
+          }
           _ => ()
         }
       }
@@ -326,9 +422,17 @@ fn find_matching_brace(text : String, open_idx : Int32) -> Int32? {
   let mut depth = 0
   let mut in_string = false
   let mut escaped = false
+  let mut in_line_comment = false
   let mut i = open_idx
   while i < len {
     let c = text.code_unit_at(i).to_int()
+    if in_line_comment {
+      if c == '\n'.to_int() {
+        in_line_comment = false
+      }
+      i += 1
+      continue
+    }
     if in_string {
       if escaped {
         escaped = false
@@ -337,6 +441,12 @@ fn find_matching_brace(text : String, open_idx : Int32) -> Int32? {
       } else if c == '"'.to_int() {
         in_string = false
       }
+    } else if c == '/'.to_int() &&
+      i + 1 < len &&
+      text.code_unit_at(i + 1).to_int() == '/'.to_int() {
+      in_line_comment = true
+      i += 2
+      continue
     } else if c == '"'.to_int() {
       in_string = true
     } else if c == '{'.to_int() {
@@ -345,6 +455,75 @@ fn find_matching_brace(text : String, open_idx : Int32) -> Int32? {
       depth -= 1
       if depth == 0 {
         return Some(i)
+      }
+    }
+    i += 1
+  }
+  None
+}
+
+///|
+fn find_options_open_paren(text : String) -> Int32? {
+  let len = text.length()
+  let mut i = 0
+  let mut in_string = false
+  let mut escaped = false
+  let mut in_line_comment = false
+  while i < len {
+    let c = text.code_unit_at(i).to_int()
+    if in_line_comment {
+      if c == '\n'.to_int() {
+        in_line_comment = false
+      }
+      i += 1
+      continue
+    }
+    if in_string {
+      if escaped {
+        escaped = false
+      } else if c == '\\'.to_int() {
+        escaped = true
+      } else if c == '"'.to_int() {
+        in_string = false
+      }
+      i += 1
+      continue
+    }
+    if c == '/'.to_int() &&
+      i + 1 < len &&
+      text.code_unit_at(i + 1).to_int() == '/'.to_int() {
+      in_line_comment = true
+      i += 2
+      continue
+    }
+    if c == '"'.to_int() {
+      in_string = true
+      i += 1
+      continue
+    }
+    if i + 7 <= len &&
+      text.code_unit_at(i).to_int() == 'o'.to_int() &&
+      text.code_unit_at(i + 1).to_int() == 'p'.to_int() &&
+      text.code_unit_at(i + 2).to_int() == 't'.to_int() &&
+      text.code_unit_at(i + 3).to_int() == 'i'.to_int() &&
+      text.code_unit_at(i + 4).to_int() == 'o'.to_int() &&
+      text.code_unit_at(i + 5).to_int() == 'n'.to_int() &&
+      text.code_unit_at(i + 6).to_int() == 's'.to_int() {
+      let prev_ok = i == 0 || !is_ident_char(text.code_unit_at(i - 1).to_int())
+      if prev_ok {
+        let mut j = i + 7
+        while j < len &&
+              (
+                text.code_unit_at(j).to_int() == ' '.to_int() ||
+                text.code_unit_at(j).to_int() == '\t'.to_int() ||
+                text.code_unit_at(j).to_int() == '\n'.to_int() ||
+                text.code_unit_at(j).to_int() == '\r'.to_int()
+              ) {
+          j += 1
+        }
+        if j < len && text.code_unit_at(j).to_int() == '('.to_int() {
+          return Some(j)
+        }
       }
     }
     i += 1
@@ -503,7 +682,7 @@ async fn update_pkg_native_link(
     match find_link_object_span(text) {
       Some((start_idx, end_idx)) => {
         let link_text = text[start_idx:end_idx + 1].to_owned()
-        let link_obj = match @json.parse(link_text) {
+        let link_obj = match parse_moon_pkg_json(link_text) {
           Object(m) => m
           _ => fail("Expected JSON object for 'link' in \{moon_pkg_path}")
         }
@@ -537,9 +716,12 @@ async fn update_pkg_native_link(
           let link_obj : Map[String, Json] = Map([])
           link_obj["native"] = Json::object(native_obj)
           let link_str = Json::object(link_obj).stringify(escape_slash=false)
-          let updated = match text.split_once("options(") {
-            Some((before, after)) =>
-              "\{before}options(\n  link: \{link_str},\{after}"
+          let updated = match find_options_open_paren(text) {
+            Some(paren_idx) => {
+              let before = text[:paren_idx + 1].to_owned()
+              let after = text[paren_idx + 1:].to_owned()
+              "\{before}\n  link: \{link_str},\{after}"
+            }
             None => "\{text}\noptions(\n  link: \{link_str},\n)\n"
           }
           @fs.write_text(moon_pkg_path, updated, create_mode=CreateOrTruncate)
@@ -737,23 +919,33 @@ async fn resolve_module_root_dir() -> String {
   let args = @env.args()
   if args.length() > 0 {
     let exe_path = args[0]
-    match exe_path.split_once("/_build/") {
-      Some((prefix, _)) => {
-        let candidate = prefix.to_owned()
-        if @fs.exists("\{candidate}/src/components") {
-          return candidate
-        }
-      }
+    let prefix = match exe_path.split_once("/_build/") {
+      Some((p, _)) => Some(p.to_owned())
       None =>
         match exe_path.split_once("\\_build\\") {
-          Some((prefix, _)) => {
-            let candidate = prefix.to_owned()
-            if @fs.exists("\{candidate}/src/components") {
-              return candidate
-            }
-          }
-          None => ()
+          Some((p, _)) => Some(p.to_owned())
+          None => None
         }
+    }
+    match prefix {
+      Some(p) if !p.is_empty() => {
+        let candidate_path = @path.Path(p)
+        let abs_candidate = if candidate_path.is_absolute() {
+          Some(candidate_path.normalize().to_string())
+        } else {
+          match @env.current_dir() {
+            Some(cwd) =>
+              Some(@path.Path(cwd).join(candidate_path).normalize().to_string())
+            None => None
+          }
+        }
+        match abs_candidate {
+          Some(candidate) if @fs.exists("\{candidate}/src/components") =>
+            return candidate
+          _ => ()
+        }
+      }
+      _ => ()
     }
   }
   match @env.current_dir() {

@@ -9,5 +9,5 @@ pkgtype(kind: "library")
 
 options(
   "native-stub": [ "moonbit_esp32_gpio_stub.c" ],
-  link: { "native": { "cc": "", "stub-cc": "", "stub-cc-flags": "" } },
+  link: { "native": { } },
 )
