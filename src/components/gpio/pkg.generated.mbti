@@ -1,0 +1,158 @@
+// Generated file, DON'T EDIT IT
+package "moonbitlang/esp32/components/gpio"
+
+import {
+  "moonbitlang/core/ref",
+  "moonbitlang/esp32/components/intr",
+  "moonbitlang/esp32/error",
+}
+
+// Values
+pub const GPIO_MODE_DEF_DISABLE : Int32 = 0
+
+pub const GPIO_MODE_DEF_INPUT : Int32 = 0x00000001
+
+pub const GPIO_MODE_DEF_OD : Int32 = 0x00000004
+
+pub const GPIO_MODE_DEF_OUTPUT : Int32 = 0x00000002
+
+pub fn gpio_config(pin_bit_mask~ : UInt64, mode~ : GPIOMode, pull_up_en~ : GPIOPullup, pull_down_en~ : GPIOPulldown, intr_type~ : GPIOIntrType) -> Unit raise @error.ESPError
+
+pub fn gpio_deep_sleep_hold_dis() -> Unit
+
+pub fn gpio_deep_sleep_hold_en() -> Unit
+
+pub fn gpio_deep_sleep_wakeup_disable(Int32) -> Unit raise @error.ESPError
+
+pub fn gpio_deep_sleep_wakeup_enable(Int32, GPIOIntrType) -> Unit raise @error.ESPError
+
+pub fn gpio_force_hold_all() -> Unit raise @error.ESPError
+
+pub fn gpio_force_unhold_all() -> Unit raise @error.ESPError
+
+pub fn gpio_get_drive_capability(Int32, @ref.Ref[GPIODriveCap]) -> Unit raise @error.ESPError
+
+pub fn gpio_get_level(Int32) -> Unit raise @error.ESPError
+
+pub fn gpio_hold_dis(Int32) -> Unit raise @error.ESPError
+
+pub fn gpio_hold_en(Int32) -> Unit raise @error.ESPError
+
+pub fn gpio_input_enable(Int32) -> Unit raise @error.ESPError
+
+pub fn gpio_install_isr_service(Int32) -> Unit raise @error.ESPError
+
+pub fn gpio_intr_disable(Int32) -> Unit raise @error.ESPError
+
+pub fn gpio_intr_enable(Int32) -> Unit raise @error.ESPError
+
+pub fn gpio_iomux_in(UInt32, UInt32) -> Unit
+
+pub fn gpio_iomux_out(Byte, Int32, Bool) -> Unit
+
+pub fn gpio_isr_handler_add(Int32, FuncRef[(() -> Unit) -> Unit], () -> Unit) -> Unit raise @error.ESPError
+
+pub fn gpio_isr_handler_remove(Int32) -> Unit raise @error.ESPError
+
+pub fn gpio_isr_register(FuncRef[(() -> Unit) -> Unit], () -> Unit, Int32, @intr.IntrHandle) -> Unit raise @error.ESPError
+
+pub fn gpio_pulldown_dis(Int32) -> Unit raise @error.ESPError
+
+pub fn gpio_pulldown_en(Int32) -> Unit raise @error.ESPError
+
+pub fn gpio_pullup_dis(Int32) -> Unit raise @error.ESPError
+
+pub fn gpio_pullup_en(Int32) -> Unit raise @error.ESPError
+
+pub fn gpio_reset_pin(Int32) -> Unit raise @error.ESPError
+
+pub fn gpio_set_direction(Int32, GPIOMode) -> Unit raise @error.ESPError
+
+pub fn gpio_set_drive_capability(Int32, GPIODriveCap) -> Unit raise @error.ESPError
+
+pub fn gpio_set_intr_type(Int32, GPIOIntrType) -> Unit raise @error.ESPError
+
+pub fn gpio_set_level(Int32, Int32) -> Unit raise @error.ESPError
+
+pub fn gpio_set_pull_mode(Int32, GPIOPullMode) -> Unit raise @error.ESPError
+
+pub fn gpio_sleep_sel_dis(Int32) -> Unit raise @error.ESPError
+
+pub fn gpio_sleep_sel_en(Int32) -> Unit raise @error.ESPError
+
+pub fn gpio_sleep_set_direction(Int32, GPIOMode) -> Unit raise @error.ESPError
+
+pub fn gpio_sleep_set_pull_mode(Int32, GPIOPullMode) -> Unit raise @error.ESPError
+
+pub fn gpio_uninstall_isr_service() -> Unit
+
+pub fn gpio_wakeup_disable(Int32) -> Unit raise @error.ESPError
+
+pub fn gpio_wakeup_enable(Int32, GPIOIntrType) -> Unit raise @error.ESPError
+
+// Errors
+
+// Types and methods
+pub(all) struct GPIOConfig {
+  pin_bit_mask : UInt64
+  mode : GPIOMode
+  pull_up_en : GPIOPullup
+  pull_down_en : GPIOPulldown
+  intr_type : GPIOIntrType
+}
+
+pub(all) enum GPIODriveCap {
+  GPIO_DRIVE_CAP_0
+  GPIO_DRIVE_CAP_1
+  GPIO_DRIVE_CAP_2
+  GPIO_DRIVE_CAP_DEFAULT
+  GPIO_DRIVE_CAP_3
+  GPIO_DRIVE_CAP_MAX
+}
+pub fn GPIODriveCap::from_int(Int32) -> Self
+pub fn GPIODriveCap::to_int(Self) -> Int32
+
+pub(all) enum GPIOIntrType {
+  GPIO_INTR_DISABLE
+  GPIO_INTR_POSEDGE
+  GPIO_INTR_NEGEDGE
+  GPIO_INTR_ANYEDGE
+  GPIO_INTR_LOW_LEVEL
+  GPIO_INTR_HIGH_LEVEL
+  GPIO_INTR_MAX
+}
+pub fn GPIOIntrType::to_int(Self) -> Int32
+
+pub(all) enum GPIOMode {
+  GPIO_MODE_DISABLE
+  GPIO_MODE_INPUT
+  GPIO_MODE_OUTPUT
+  GPIO_MODE_OUTPUT_OD
+  GPIO_MODE_INPUT_OUTPUT_OD
+  GPIO_MODE_INPUT_OUTPUT
+}
+pub fn GPIOMode::to_int(Self) -> Int32
+
+pub(all) enum GPIOPullMode {
+  GPIO_PULLUP_ONLY
+  GPIO_PULLDOWN_ONLY
+  GPIO_PULLUP_PULLDOWN
+  GPIO_FLOATING
+}
+pub fn GPIOPullMode::to_int(Self) -> Int32
+
+pub(all) enum GPIOPulldown {
+  GPIO_PULLDOWN_DISABLE
+  GPIO_PULLDOWN_ENABLE
+}
+pub fn GPIOPulldown::to_int(Self) -> Int32
+
+pub(all) enum GPIOPullup {
+  GPIO_PULLUP_DISABLE
+  GPIO_PULLUP_ENABLE
+}
+pub fn GPIOPullup::to_int(Self) -> Int32
+
+// Type aliases
+
+// Traits

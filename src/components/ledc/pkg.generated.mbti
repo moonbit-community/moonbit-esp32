@@ -1,0 +1,149 @@
+// Generated file, DON'T EDIT IT
+package "moonbitlang/esp32/components/ledc"
+
+import {
+  "moonbitlang/esp32/components/intr",
+  "moonbitlang/esp32/error",
+}
+
+// Values
+pub fn ledc_bind_channel_timer(LEDCMode, LEDCChannel, LEDCTimer) -> Unit raise @error.ESPError
+
+pub fn ledc_channel_config(gpio_num~ : Int32, speed_mod? : LEDCMode, channel~ : LEDCChannel, intr_type~ : LEDCIntrType, timer_sel? : LEDCTimer, duty? : UInt32, hpoint? : Int32, sleep_mode? : LEDCSleepMode, flags? : Int32) -> Unit raise @error.ESPError
+
+pub fn ledc_fade_func_install(Int32) -> Unit raise @error.ESPError
+
+pub fn ledc_fade_func_uninstall() -> Unit
+
+pub fn ledc_fade_start(LEDCMode, LEDCChannel, LEDCFadeMode) -> Unit raise @error.ESPError
+
+pub fn ledc_fade_stop(LEDCMode, LEDCChannel) -> Unit raise @error.ESPError
+
+pub fn ledc_find_suitable_duty_resolution(UInt32, UInt32) -> UInt32
+
+pub fn ledc_get_duty(LEDCMode, LEDCChannel) -> UInt32
+
+pub fn ledc_get_freq(LEDCMode, LEDCTimer) -> UInt32
+
+pub fn ledc_get_hpoint(LEDCMode, LEDCChannel) -> Int32
+
+pub fn ledc_isr_register(FuncRef[(() -> Unit) -> Unit], () -> Unit, Int32, @intr.IntrHandle) -> Unit raise @error.ESPError
+
+pub fn ledc_set_duty(LEDCMode, LEDCChannel, UInt32) -> Unit raise @error.ESPError
+
+pub fn ledc_set_duty_and_update(LEDCMode, LEDCChannel, UInt32, UInt32) -> Unit raise @error.ESPError
+
+pub fn ledc_set_duty_with_hpoint(LEDCMode, LEDCChannel, UInt32, UInt32) -> Unit raise @error.ESPError
+
+pub fn ledc_set_fade(LEDCMode, LEDCChannel, UInt32, LEDCDutyDirection, UInt32, UInt32, UInt32) -> Unit raise @error.ESPError
+
+pub fn ledc_set_fade_step_and_start(LEDCMode, LEDCChannel, UInt32, UInt32, UInt32, LEDCFadeMode) -> Unit raise @error.ESPError
+
+pub fn ledc_set_fade_time_and_start(LEDCMode, LEDCChannel, UInt32, UInt32, LEDCFadeMode) -> Unit raise @error.ESPError
+
+pub fn ledc_set_fade_with_step(LEDCMode, LEDCChannel, UInt32, UInt32, UInt32) -> Unit raise @error.ESPError
+
+pub fn ledc_set_fade_with_time(LEDCMode, LEDCChannel, UInt32, Int32) -> Unit raise @error.ESPError
+
+pub fn ledc_set_freq(LEDCMode, LEDCTimer, UInt32) -> Unit raise @error.ESPError
+
+pub fn ledc_set_pin(Int32, LEDCMode, LEDCChannel) -> Unit raise @error.ESPError
+
+pub fn ledc_stop(LEDCMode, LEDCChannel, UInt32) -> Unit raise @error.ESPError
+
+pub fn ledc_timer_config(speed_mode~ : LEDCMode, duty_resolution~ : LEDCTimerBit, timer_num~ : LEDCTimer, freq_hz~ : UInt32, clk_cfg? : LEDCClkCfg, deconfigure? : Bool) -> Unit raise @error.ESPError
+
+pub fn ledc_timer_pause(LEDCMode, LEDCTimer) -> Unit raise @error.ESPError
+
+pub fn ledc_timer_resume(LEDCMode, LEDCTimer) -> Unit raise @error.ESPError
+
+pub fn ledc_timer_rst(LEDCMode, LEDCTimer) -> Unit raise @error.ESPError
+
+pub fn ledc_timer_set(LEDCMode, LEDCTimer, UInt32, UInt32, LEDCClkCfg) -> Unit raise @error.ESPError
+
+pub fn ledc_update_duty(LEDCMode, LEDCChannel) -> Unit raise @error.ESPError
+
+// Errors
+
+// Types and methods
+pub(all) enum LEDCChannel {
+  LEDC_CHANNEL_0
+  LEDC_CHANNEL_1
+  LEDC_CHANNEL_2
+  LEDC_CHANNEL_3
+  LEDC_CHANNEL_4
+  LEDC_CHANNEL_5
+}
+pub fn LEDCChannel::to_int(Self) -> Int32
+
+pub(all) enum LEDCClkCfg {
+  LEDC_AUTO_CLK
+  LEDC_USE_APB_CLK
+  LEDC_USE_RC_FAST_CLK
+  LEDC_USE_XTAL_CLK
+}
+pub fn LEDCClkCfg::to_int(Self) -> Int32
+
+pub(all) enum LEDCDutyDirection {
+  LEDC_DUTY_DIR_DECREASE
+  LEDC_DUTY_DIR_INCREASE
+  LEDC_DUTY_DIR_MAX
+}
+pub fn LEDCDutyDirection::to_int(Self) -> Int32
+
+pub(all) enum LEDCFadeMode {
+  LEDC_FADE_NO_WAIT
+  LEDC_FADE_WAIT_DONE
+}
+pub fn LEDCFadeMode::to_int(Self) -> Int32
+
+pub(all) enum LEDCIntrType {
+  LEDC_INTR_DISABLE
+  LEDC_INTR_FADE_END
+  LEDC_INTR_MAX
+}
+pub fn LEDCIntrType::to_int(Self) -> Int32
+
+pub(all) enum LEDCMode {
+  LEDC_LOW_SPEED_MODE
+  LEDC_LOW_SPEED_MODE_MAX
+}
+pub fn LEDCMode::to_int(Self) -> Int32
+
+pub(all) enum LEDCSleepMode {
+  LEDC_SLEEP_MODE_NO_ALIVE_NO_PD
+  LEDC_SLEEP_MODE_NO_ALIVE_ALLOW_PD
+  LEDC_SLEEP_MODE_KEEP_ALIVE
+  LEDC_SLEEP_MODE_INVALID
+}
+pub fn LEDCSleepMode::to_int(Self) -> Int32
+
+pub(all) enum LEDCTimer {
+  LEDC_TIMER_0
+  LEDC_TIMER_1
+  LEDC_TIMER_2
+  LEDC_TIMER_3
+}
+pub fn LEDCTimer::to_int(Self) -> Int32
+
+pub(all) enum LEDCTimerBit {
+  LEDC_TIMER_1_BIT
+  LEDC_TIMER_2_BIT
+  LEDC_TIMER_3_BIT
+  LEDC_TIMER_4_BIT
+  LEDC_TIMER_5_BIT
+  LEDC_TIMER_6_BIT
+  LEDC_TIMER_7_BIT
+  LEDC_TIMER_8_BIT
+  LEDC_TIMER_9_BIT
+  LEDC_TIMER_10_BIT
+  LEDC_TIMER_11_BIT
+  LEDC_TIMER_12_BIT
+  LEDC_TIMER_13_BIT
+  LEDC_TIMER_14_BIT
+}
+pub fn LEDCTimerBit::to_int(Self) -> Int32
+
+// Type aliases
+
+// Traits

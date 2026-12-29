@@ -1,0 +1,24 @@
+// Generated file, DON'T EDIT IT
+package "moonbitlang/esp32/components/qemu_lcd"
+
+import {
+  "moonbitlang/esp32/components/lcd",
+}
+
+// Values
+pub fn esp_lcd_new_rgb_qemu(Int32, Int32, ESP_LCD_RGB_QEMU_BPP) -> @lcd.Panel
+
+pub fn esp_lcd_rgb_qemu_refresh(@lcd.Panel) -> Int32
+
+// Errors
+
+// Types and methods
+pub(all) enum ESP_LCD_RGB_QEMU_BPP {
+  BPP_32
+  BPP_16
+}
+pub fn ESP_LCD_RGB_QEMU_BPP::to_uint(Self) -> UInt32
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,12 @@
+import {
+  "moonbitlang/esp32/components/lcd",
+}
+
+supported_targets = "native"
+
+pkgtype(kind: "library")
+
+options(
+  "native-stub": [ "moonbit_esp32_qemu_lcd_stub.c" ],
+  link: { "native": { } },
+)

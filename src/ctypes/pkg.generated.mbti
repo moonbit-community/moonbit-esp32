@@ -1,0 +1,20 @@
+// Generated file, DON'T EDIT IT
+package "moonbitlang/esp32/ctypes"
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct CString(Bytes)
+pub fn CString::from_bytes(Bytes) -> Self
+
+#external
+pub type Ptr[_]
+
+#external
+pub type Void
+
+// Type aliases
+
+// Traits

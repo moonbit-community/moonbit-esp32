@@ -1,0 +1,13 @@
+import {
+  "moonbitlang/esp32/error",
+  "moonbitlang/esp32/components/intr",
+}
+
+supported_targets = "native"
+
+pkgtype(kind: "library")
+
+options(
+  "native-stub": [ "moonbit_esp32_ledc_stub.c" ],
+  link: { "native": { } },
+)

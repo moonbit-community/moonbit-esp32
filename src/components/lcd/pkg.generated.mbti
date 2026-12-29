@@ -1,0 +1,53 @@
+// Generated file, DON'T EDIT IT
+package "moonbitlang/esp32/components/lcd"
+
+import {
+  "moonbitlang/core/ref",
+  "moonbitlang/esp32/components/spi",
+  "moonbitlang/esp32/error",
+}
+
+// Values
+pub fn esp_lcd_new_panel_io_spi(@spi.SPI_HOST_DEVICE, ESP_LCD_PANEL_IO_SPI_CONFIG, @ref.Ref[ESP_LCD_PANEL_IO_HANDLE?]) -> Int32
+
+pub fn esp_lcd_new_panel_st7789(io_handle~ : @ref.Ref[ESP_LCD_PANEL_IO_HANDLE?], reset_gpio_num~ : Int32, rgb_ele_order~ : LCD_RGB_ELEMENT_ORDER, bits_per_pixel~ : UInt32) -> Panel
+
+pub fn esp_lcd_panel_mirror(Panel, Bool, Bool) -> Int32
+
+pub fn esp_lcd_panel_set_gap(Panel, Int32, Int32) -> Int32
+
+pub fn esp_lcd_panel_swap_xy(Panel, Bool) -> Int32
+
+// Errors
+
+// Types and methods
+type ESP_LCD_PANEL_IO_HANDLE
+
+pub(all) struct ESP_LCD_PANEL_IO_SPI_CONFIG {
+  dc_gpio_num : Int32
+  cs_gpio_num : Int32
+  pclk_hz : UInt32
+  lcd_cmd_bits : Int32
+  lcd_param_bits : Int32
+  spi_mode : Int32
+  trans_queue_depth : Int32
+}
+
+pub(all) enum LCD_RGB_ELEMENT_ORDER {
+  RGB
+  BGR
+}
+
+#external
+pub type Panel
+pub fn Panel::config(Self, on_off~ : Bool, sleep~ : Bool, invert_color~ : Bool) -> Unit raise @error.ESPError
+pub fn Panel::draw_bitmap(Self, Int32, Int32, Int32, Int32, FixedArray[Byte]) -> Unit
+pub fn Panel::initialize(Self) -> Unit raise @error.ESPError
+pub fn Panel::invert_color(Self, Bool) -> Unit raise @error.ESPError
+pub fn Panel::on_off(Self, Bool) -> Unit raise @error.ESPError
+pub fn Panel::reset(Self) -> Unit raise @error.ESPError
+pub fn Panel::sleep(Self, Bool) -> Unit raise @error.ESPError
+
+// Type aliases
+
+// Traits

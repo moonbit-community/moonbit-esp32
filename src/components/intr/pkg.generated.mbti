@@ -1,0 +1,47 @@
+// Generated file, DON'T EDIT IT
+package "moonbitlang/esp32/components/intr"
+
+import {
+  "moonbitlang/esp32/error",
+}
+
+// Values
+pub fn esp_intr_alloc(Int32, Int32, () -> Unit) -> IntrHandle raise @error.ESPError
+
+pub fn esp_intr_disable(IntrHandle) -> Unit raise @error.ESPError
+
+pub fn esp_intr_disable_source(Int32) -> Unit
+
+pub fn esp_intr_enable(IntrHandle) -> Unit raise @error.ESPError
+
+pub fn esp_intr_enable_source(Int32) -> Unit
+
+pub fn esp_intr_flags_to_level(Int32) -> Int32
+
+pub fn esp_intr_free(IntrHandle) -> Unit raise @error.ESPError
+
+pub fn esp_intr_get_cpu(IntrHandle) -> Int32
+
+pub fn esp_intr_get_intno(IntrHandle) -> Int32
+
+pub fn esp_intr_level_to_flags(Int32) -> Int32
+
+pub fn esp_intr_mark_shared(Int32, Int32, Bool) -> Unit raise @error.ESPError
+
+pub fn esp_intr_noniram_disable() -> Unit
+
+pub fn esp_intr_noniram_enable() -> Unit
+
+pub fn esp_intr_reserve(Int32, Int32) -> Unit raise @error.ESPError
+
+pub fn esp_intr_set_in_iram(IntrHandle, Bool) -> Unit raise @error.ESPError
+
+// Errors
+
+// Types and methods
+#external
+pub type IntrHandle
+
+// Type aliases
+
+// Traits

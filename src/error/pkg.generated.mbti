@@ -1,0 +1,22 @@
+// Generated file, DON'T EDIT IT
+package "moonbitlang/esp32/error"
+
+// Values
+pub fn esp_err_wrapper(() -> Int32) -> Unit raise ESPError
+
+// Errors
+pub suberror ESPError {
+  Fail
+  Other(Int32)
+}
+#deprecated
+pub fn ESPError::output(Self, &Logger) -> Unit
+#deprecated
+pub fn ESPError::to_string(Self) -> String
+pub impl Show for ESPError
+
+// Types and methods
+
+// Type aliases
+
+// Traits
