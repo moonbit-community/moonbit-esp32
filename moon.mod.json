@@ -10,6 +10,6 @@
     "description": "MoonBit ESP32 Binding",
     "source": "src",
     "scripts": {
-        "postadd": "python3 build.py"
+        "postadd": "moon run build.mbtx"
     }
 }

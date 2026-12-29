@@ -1,0 +1,663 @@
+----
+import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/path",
+}
+----
+
+// Copyright 2025 International Digital Economy Academy
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+///|
+let components : Array[String] = [
+  "gpio", "task", "lcd", "spi", "qemu_lcd", "timer", "intr", "ledc",
+]
+
+///|
+const CURRENT_MODULE_NAME : String = "moonbitlang/esp32"
+
+///|
+fn make_include_list(
+  esp_idf_path : String,
+  app_root_dir : String,
+  target : String,
+) -> Array[String] {
+  [
+    "-I\{app_root_dir}/.moonbit_esp32/build/config",
+    "-I\{esp_idf_path}/components/newlib/platform_include",
+    "-I\{esp_idf_path}/components/freertos/config/include",
+    "-I\{esp_idf_path}/components/freertos/config/include/freertos",
+    "-I\{esp_idf_path}/components/freertos/config/riscv/include",
+    "-I\{esp_idf_path}/components/freertos/FreeRTOS-Kernel/include",
+    "-I\{esp_idf_path}/components/freertos/FreeRTOS-Kernel/portable/riscv/include",
+    "-I\{esp_idf_path}/components/freertos/FreeRTOS-Kernel/portable/riscv/include/freertos",
+    "-I\{esp_idf_path}/components/freertos/esp_additions/include",
+    "-I\{esp_idf_path}/components/esp_hw_support/include",
+    "-I\{esp_idf_path}/components/esp_hw_support/include/soc",
+    "-I\{esp_idf_path}/components/esp_hw_support/include/soc/\{target}",
+    "-I\{esp_idf_path}/components/esp_hw_support/dma/include",
+    "-I\{esp_idf_path}/components/esp_hw_support/ldo/include",
+    "-I\{esp_idf_path}/components/esp_hw_support/port/\{target}/",
+    "-I\{esp_idf_path}/components/esp_hw_support/port/\{target}/include",
+    "-I\{esp_idf_path}/components/esp_hw_support/port/\{target}/private_include",
+    "-I\{esp_idf_path}/components/heap/include",
+    "-I\{esp_idf_path}/components/log/include",
+    "-I\{esp_idf_path}/components/soc/include",
+    "-I\{esp_idf_path}/components/soc/\{target}",
+    "-I\{esp_idf_path}/components/soc/\{target}/include",
+    "-I\{esp_idf_path}/components/hal/platform_port/include",
+    "-I\{esp_idf_path}/components/hal/\{target}/include",
+    "-I\{esp_idf_path}/components/hal/include",
+    "-I\{esp_idf_path}/components/esp_rom/include",
+    "-I\{esp_idf_path}/components/esp_rom/include/\{target}",
+    "-I\{esp_idf_path}/components/esp_rom/\{target}",
+    "-I\{esp_idf_path}/components/esp_common/include",
+    "-I\{esp_idf_path}/components/esp_system/include",
+    "-I\{esp_idf_path}/components/esp_system/port/soc",
+    "-I\{esp_idf_path}/components/esp_system/port/include/riscv",
+    "-I\{esp_idf_path}/components/esp_system/port/include/private",
+    "-I\{esp_idf_path}/components/riscv/include",
+    "-I\{esp_idf_path}/components/lwip/include",
+    "-I\{esp_idf_path}/components/lwip/include/apps",
+    "-I\{esp_idf_path}/components/lwip/include/apps/sntp",
+    "-I\{esp_idf_path}/components/lwip/lwip/src/include",
+    "-I\{esp_idf_path}/components/lwip/port/include",
+    "-I\{esp_idf_path}/components/lwip/port/freertos/include",
+    "-I\{esp_idf_path}/components/lwip/port/esp32xx/include",
+    "-I\{esp_idf_path}/components/lwip/port/esp32xx/include/arch",
+    "-I\{esp_idf_path}/components/lwip/port/esp32xx/include/sys",
+    "-I\{esp_idf_path}/components/esp_driver_gpio/include",
+    "-I\{esp_idf_path}/components/esp_pm/include",
+    "-I\{esp_idf_path}/components/mbedtls/port/include",
+    "-I\{esp_idf_path}/components/mbedtls/mbedtls/include",
+    "-I\{esp_idf_path}/components/mbedtls/mbedtls/library",
+    "-I\{esp_idf_path}/components/mbedtls/esp_crt_bundle/include",
+    "-I\{esp_idf_path}/components/mbedtls/mbedtls/3rdparty/everest/include",
+    "-I\{esp_idf_path}/components/mbedtls/mbedtls/3rdparty/p256-m",
+    "-I\{esp_idf_path}/components/mbedtls/mbedtls/3rdparty/p256-m/p256-m",
+    "-I\{esp_idf_path}/components/esp_app_format/include",
+    "-I\{esp_idf_path}/components/esp_bootloader_format/include",
+    "-I\{esp_idf_path}/components/app_update/include",
+    "-I\{esp_idf_path}/components/bootloader_support/include",
+    "-I\{esp_idf_path}/components/bootloader_support/bootloader_flash/include",
+    "-I\{esp_idf_path}/components/esp_partition/include",
+    "-I\{esp_idf_path}/components/efuse/include",
+    "-I\{esp_idf_path}/components/efuse/\{target}/include",
+    "-I\{esp_idf_path}/components/esp_mm/include",
+    "-I\{esp_idf_path}/components/spi_flash/include",
+    "-I\{esp_idf_path}/components/pthread/include",
+    "-I\{esp_idf_path}/components/esp_timer/include",
+    "-I\{esp_idf_path}/components/esp_driver_gptimer/include",
+    "-I\{esp_idf_path}/components/esp_ringbuf/include",
+    "-I\{esp_idf_path}/components/esp_driver_uart/include",
+    "-I\{esp_idf_path}/components/vfs/include",
+    "-I\{esp_idf_path}/components/app_trace/include",
+    "-I\{esp_idf_path}/components/esp_event/include",
+    "-I\{esp_idf_path}/components/nvs_flash/include",
+    "-I\{esp_idf_path}/components/esp_driver_pcnt/include",
+    "-I\{esp_idf_path}/components/esp_driver_spi/include",
+    "-I\{esp_idf_path}/components/esp_driver_mcpwm/include",
+    "-I\{esp_idf_path}/components/esp_driver_ana_cmpr/include",
+    "-I\{esp_idf_path}/components/esp_driver_i2s/include",
+    "-I\{esp_idf_path}/components/sdmmc/include",
+    "-I\{esp_idf_path}/components/esp_driver_sdmmc/include",
+    "-I\{esp_idf_path}/components/esp_driver_sdspi/include",
+    "-I\{esp_idf_path}/components/esp_driver_sdio/include",
+    "-I\{esp_idf_path}/components/esp_driver_dac/include",
+    "-I\{esp_idf_path}/components/esp_driver_rmt/include",
+    "-I\{esp_idf_path}/components/esp_driver_tsens/include",
+    "-I\{esp_idf_path}/components/esp_driver_sdm/include",
+    "-I\{esp_idf_path}/components/esp_driver_i2c/include",
+    "-I\{esp_idf_path}/components/esp_driver_ledc/include",
+    "-I\{esp_idf_path}/components/esp_driver_parlio/include",
+    "-I\{esp_idf_path}/components/esp_driver_usb_serial_jtag/include",
+    "-I\{esp_idf_path}/components/driver/deprecated",
+    "-I\{esp_idf_path}/components/driver/i2c/include",
+    "-I\{esp_idf_path}/components/driver/touch_sensor/include",
+    "-I\{esp_idf_path}/components/driver/twai/include",
+    "-I\{esp_idf_path}/components/esp_phy/include",
+    "-I\{esp_idf_path}/components/esp_phy/\{target}/include",
+    "-I\{esp_idf_path}/components/esp_vfs_console/include",
+    "-I\{esp_idf_path}/components/esp_netif/include",
+    "-I\{esp_idf_path}/components/wpa_supplicant/include",
+    "-I\{esp_idf_path}/components/wpa_supplicant/port/include",
+    "-I\{esp_idf_path}/components/wpa_supplicant/esp_supplicant/include",
+    "-I\{esp_idf_path}/components/esp_coex/include",
+    "-I\{esp_idf_path}/components/esp_wifi/include",
+    "-I\{esp_idf_path}/components/esp_wifi/wifi_apps/include",
+    "-I\{esp_idf_path}/components/esp_wifi/wifi_apps/nan_app/include",
+    "-I\{esp_idf_path}/components/esp_wifi/include/local",
+    "-I\{esp_idf_path}/components/unity/include",
+    "-I\{esp_idf_path}/components/unity/unity/src",
+    "-I\{esp_idf_path}/components/cmock/CMock/src",
+    "-I\{esp_idf_path}/components/console",
+    "-I\{esp_idf_path}/components/http_parser",
+    "-I\{esp_idf_path}/components/esp-tls",
+    "-I\{esp_idf_path}/components/esp-tls/esp-tls-crypto",
+    "-I\{esp_idf_path}/components/esp_adc/include",
+    "-I\{esp_idf_path}/components/esp_adc/interface",
+    "-I\{esp_idf_path}/components/esp_adc/\{target}/include",
+    "-I\{esp_idf_path}/components/esp_adc/deprecated/include",
+    "-I\{esp_idf_path}/components/esp_driver_isp/include",
+    "-I\{esp_idf_path}/components/esp_driver_cam/include",
+    "-I\{esp_idf_path}/components/esp_driver_cam/interface",
+    "-I\{esp_idf_path}/components/esp_driver_jpeg/include",
+    "-I\{esp_idf_path}/components/esp_driver_ppa/include",
+    "-I\{esp_idf_path}/components/esp_eth/include",
+    "-I\{esp_idf_path}/components/esp_gdbstub/include",
+    "-I\{esp_idf_path}/components/esp_hid/include",
+    "-I\{esp_idf_path}/components/tcp_transport/include",
+    "-I\{esp_idf_path}/components/esp_http_client/include",
+    "-I\{esp_idf_path}/components/esp_http_server/include",
+    "-I\{esp_idf_path}/components/esp_https_ota/include",
+    "-I\{esp_idf_path}/components/esp_https_server/include",
+    "-I\{esp_idf_path}/components/esp_psram/include",
+    "-I\{esp_idf_path}/components/esp_lcd/include",
+    "-I\{esp_idf_path}/components/esp_lcd/interface",
+    "-I\{esp_idf_path}/components/protobuf-c/protobuf-c",
+    "-I\{esp_idf_path}/components/protocomm/include/common",
+    "-I\{esp_idf_path}/components/protocomm/include/security",
+    "-I\{esp_idf_path}/components/protocomm/include/transports",
+    "-I\{esp_idf_path}/components/protocomm/include/crypto/srp6a",
+    "-I\{esp_idf_path}/components/protocomm/proto-c",
+    "-I\{esp_idf_path}/components/esp_local_ctrl/include",
+    "-I\{esp_idf_path}/components/espcoredump/include",
+    "-I\{esp_idf_path}/components/espcoredump/include/port/riscv",
+    "-I\{esp_idf_path}/components/wear_levelling/include",
+    "-I\{esp_idf_path}/components/fatfs/diskio",
+    "-I\{esp_idf_path}/components/fatfs/src",
+    "-I\{esp_idf_path}/components/fatfs/vfs",
+    "-I\{esp_idf_path}/components/idf_test/include",
+    "-I\{esp_idf_path}/components/idf_test/include/\{target}",
+    "-I\{esp_idf_path}/components/ieee802154/include",
+    "-I\{esp_idf_path}/components/json/cJSON",
+    "-I\{esp_idf_path}/components/mqtt/esp-mqtt/include",
+    "-I\{esp_idf_path}/components/nvs_sec_provider/include",
+    "-I\{esp_idf_path}/components/spiffs/include",
+    "-I\{esp_idf_path}/components/wifi_provisioning/include",
+    "-I\{esp_idf_path}/components/soc/\{target}/register",
+  ]
+}
+
+///|
+let user_main_cc_flags : Array[String] = [
+  "-c", "-DESP_PLATFORM", "-DIDF_VER=\\\"v5.4.1\\\"", "-DMBEDTLS_CONFIG_FILE=\\\"mbedtls/esp_config.h\\\"",
+  "-DSOC_MMU_PAGE_SIZE=CONFIG_MMU_PAGE_SIZE", "-DSOC_XTAL_FREQ_MHZ=CONFIG_XTAL_FREQ",
+  "-DUNITY_INCLUDE_CONFIG_H", "-D_GLIBCXX_HAVE_POSIX_SEMAPHORE", "-D_GLIBCXX_USE_POSIX_SEMAPHORE",
+  "-D_GNU_SOURCE", "-D_POSIX_READER_WRITER_LOCKS", "-march=rv32imc_zicsr_zifencei",
+  "-fdiagnostics-color=always", "-ffunction-sections", "-fdata-sections", "-Wall",
+  "-Werror=all", "-Wno-error=unused-function", "-Wno-error=unused-variable", "-Wno-error=unused-but-set-variable",
+  "-Wno-error=deprecated-declarations", "-Wextra", "-Wno-unused-parameter", "-Wno-sign-compare",
+  "-Wno-enum-conversion", "-gdwarf-4", "-ggdb", "-nostartfiles", "-Og", "-fno-shrink-wrap",
+  "-fstrict-volatile-bitfields", "-fno-jump-tables", "-fno-tree-switch-conversion",
+  "-std=gnu17", "-Wno-old-style-declaration", "-Wno-missing-braces", "-Wno-incompatible-pointer-types",
+]
+
+///|
+fn render_moonbit_app_h(user_module_name_escaped : String) -> String {
+  "// generated by postadd script\n#include <stdint.h>\n\nvoid moonbit_runtime_init(int argc, char **argv);\nvoid moonbit_init();\nint32_t \{user_module_name_escaped}$main$moonbit_main(int argc, char **argv);\n"
+}
+
+///|
+fn render_main_c(user_module_name_escaped : String) -> String {
+  "// generated by postadd script\n#include <stddef.h>\n#include \"moonbit_app.h\"\n\nvoid app_main()\n{\n    moonbit_runtime_init(0, NULL);\n    moonbit_init();\n    \{user_module_name_escaped}$main$moonbit_main(0, NULL);\n}\n"
+}
+
+///|
+fn render_makefile(
+  esp_idf_export_sh : String,
+  esp_idf_gcc_path : String,
+  esp_idf_ar_path : String,
+  esp_stubs : String,
+) -> String {
+  let sb = StringBuilder()
+  sb.write_string("# generated by postadd script\n\n")
+  sb.write_string("MOONBIT_DIR := ./.moonbit_esp32\n")
+  sb.write_string(
+    "IDF := source \{esp_idf_export_sh} && idf.py -C $(MOONBIT_DIR)\n\n",
+  )
+  sb.write_string("build:\n")
+  sb.write_string("\tMOON_CC=\{esp_idf_gcc_path} moon build --target native\n")
+  sb.write_string(
+    "\trm -f ./.moonbit_esp32/components/moonbit_app/libmoonbit_app.a\n",
+  )
+  sb.write_string("\t\{esp_idf_ar_path} \\\n")
+  sb.write_string(
+    "\t    rcs \t    ./.moonbit_esp32/components/moonbit_app/libmoonbit_app.a \\\n",
+  )
+  sb.write_string("\{esp_stubs}\n")
+  sb.write_string("\t    ./target/native/release/build/runtime.o \\\n")
+  sb.write_string("\t    ./target/native/release/build/main/main.exe\n")
+  sb.write_string("\t\{esp_idf_ar_path} \\\n")
+  sb.write_string(
+    "\t    -t ./.moonbit_esp32/components/moonbit_app/libmoonbit_app.a\n",
+  )
+  sb.write_string("\t$(IDF) build\n\n")
+  sb.write_string(".PHONY: set-target flash monitor qemu\n\n")
+  sb.write_string("set-target:\n")
+  sb.write_string("\t$(IDF) set-target $(word 2,$(MAKECMDGOALS))\n\n")
+  sb.write_string("flash:\n")
+  sb.write_string(
+    "\t$(IDF) flash $(wordlist 2,$(words $(MAKECMDGOALS)),$(MAKECMDGOALS))\n\n",
+  )
+  sb.write_string("qemu:\n")
+  sb.write_string("\t$(IDF) qemu --graphics monitor\n\n")
+  sb.write_string("monitor:\n")
+  sb.write_string("\t@:\n\n")
+  sb.write_string("update-deps:\n")
+  sb.write_string("\t$(IDF) update-dependencies\n\n")
+  sb.write_string("%:\n")
+  sb.write_string("\t@:\n\n")
+  sb.to_string()
+}
+
+///|
+fn is_falsy_json(val : Json?) -> Bool {
+  match val {
+    None | Some(Null) | Some(False) => true
+    Some(String(s)) => s.is_empty()
+    Some(Number(n, ..)) => n == 0.0
+    Some(Array(a)) => a.is_empty()
+    Some(Object(m)) => m.is_empty()
+    Some(True) => false
+  }
+}
+
+///|
+async fn read_json_object(file_path : String) -> Map[String, Json] {
+  let text = @fs.read_text(file_path)
+  match @json.parse(text) {
+    Object(obj) => obj
+    _ => fail("Expected JSON object in \{file_path}")
+  }
+}
+
+///|
+async fn write_json_object(file_path : String, obj : Map[String, Json]) -> Unit {
+  let content = Json::object(obj).stringify(escape_slash=false, indent=2)
+  @fs.write_text(file_path, content, create_mode=CreateOrTruncate)
+}
+
+///|
+async fn create_moonbit_esp32_template_project(app_root_dir : String) -> Unit {
+  let moonbit_esp32_dir = "\{app_root_dir}/.moonbit_esp32"
+
+  if @fs.exists(moonbit_esp32_dir) {
+    println("\{moonbit_esp32_dir} already exists")
+    return
+  }
+
+  let components_dir = "\{moonbit_esp32_dir}/components"
+  let moonbit_app_dir = "\{components_dir}/moonbit_app"
+  let include_dir = "\{moonbit_app_dir}/include"
+  let main_dir = "\{moonbit_esp32_dir}/main"
+
+  @fs.mkdir(include_dir, recursive=true, allow_existing=true)
+  @fs.mkdir(main_dir, recursive=true, allow_existing=true)
+
+  let mod_json = read_json_object("\{app_root_dir}/moon.mod.json")
+  let user_module_name = match mod_json.get("name") {
+    Some(String(name)) => name
+    _ => fail("Missing string 'name' in \{app_root_dir}/moon.mod.json")
+  }
+  let user_module_name_escaped = "$" +
+    user_module_name.replace_all(old="/", new="$")
+
+  let root_cmake =
+    #|cmake_minimum_required(VERSION 3.16)
+    #|
+    #|set(SDKCONFIG "${CMAKE_SOURCE_DIR}/../sdkconfig")
+    #|
+    #|include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+    #|project(moonbit_esp32_project)
+    #|
+  @fs.write_text(
+    "\{moonbit_esp32_dir}/CMakeLists.txt",
+    root_cmake,
+    create_mode=CreateOrTruncate,
+  )
+
+  let gitignore =
+    #|/build
+    #|/components/moonbit_app/libmoonbit_app.a
+    #|
+  @fs.write_text(
+    "\{moonbit_esp32_dir}/.gitignore",
+    gitignore,
+    create_mode=CreateOrTruncate,
+  )
+
+  @fs.write_text(
+    "\{main_dir}/main.c",
+    render_main_c(user_module_name_escaped),
+    create_mode=CreateOrTruncate,
+  )
+
+  let main_cmake =
+    #|idf_component_register(SRCS
+    #|    "main.c"
+    #|    INCLUDE_DIRS "."
+    #|    REQUIRES moonbit_app
+    #|)
+    #|
+    #|target_compile_options(${COMPONENT_LIB} PRIVATE -Wno-missing-braces)
+    #|
+  @fs.write_text(
+    "\{main_dir}/CMakeLists.txt",
+    main_cmake,
+    create_mode=CreateOrTruncate,
+  )
+
+  let component_cmake =
+    #|idf_component_register(
+    #|    INCLUDE_DIRS "include"
+    #|)
+    #|add_prebuilt_library(moonbit_app "libmoonbit_app.a"
+    #|)
+    #|
+    #|target_link_libraries(${COMPONENT_LIB} INTERFACE moonbit_app)
+    #|
+  @fs.write_text(
+    "\{moonbit_app_dir}/CMakeLists.txt",
+    component_cmake,
+    create_mode=CreateOrTruncate,
+  )
+
+  @fs.write_text(
+    "\{include_dir}/moonbit_app.h",
+    render_moonbit_app_h(user_module_name_escaped),
+    create_mode=CreateOrTruncate,
+  )
+}
+
+///|
+async fn collect_imported_components(
+  dir : String,
+  used : Map[String, Bool],
+) -> Unit {
+  let entries = @fs.readdir(dir, include_hidden=true, sort=true) catch {
+    _ => return
+  }
+  for name in entries {
+    let full_path = "\{dir}/\{name}"
+    let kind = @fs.kind(full_path) catch { _ => continue }
+    match kind {
+      Directory => collect_imported_components(full_path, used)
+      Regular =>
+        if name == "moon.pkg.json" {
+          let pkg = read_json_object(full_path)
+          match pkg.get("import") {
+            Some(Array(imports)) =>
+              for item in imports {
+                let imp_path = match item {
+                  String(s) => Some(s)
+                  Object(obj) =>
+                    match obj.get("path") {
+                      Some(String(s)) => Some(s)
+                      _ => None
+                    }
+                  _ => None
+                }
+                match imp_path {
+                  Some(im) =>
+                    if im.has_prefix("moonbitlang/esp32/components") {
+                      let comp = im.replace(
+                        old="moonbitlang/esp32/components/",
+                        new="",
+                      )
+                      used[comp] = true
+                    }
+                  None => ()
+                }
+              }
+            _ => ()
+          }
+        }
+      _ => ()
+    }
+  }
+}
+
+///|
+async fn get_imported_components(app_root_dir : String) -> Array[String] {
+  let used : Map[String, Bool] = Map([])
+  collect_imported_components(app_root_dir, used)
+  let result : Array[String] = []
+  for comp, _ in used {
+    result.push(comp)
+  }
+  result.sort()
+  result
+}
+
+///|
+async fn resolve_module_root_dir() -> String {
+  let args = @env.args()
+  if args.length() > 0 {
+    let exe_path = args[0]
+    match exe_path.split_once("/_build/") {
+      Some((prefix, _)) => {
+        let candidate = prefix.to_owned()
+        if @fs.exists("\{candidate}/src/components") {
+          return candidate
+        }
+      }
+      None =>
+        match exe_path.split_once("\\_build\\") {
+          Some((prefix, _)) => {
+            let candidate = prefix.to_owned()
+            if @fs.exists("\{candidate}/src/components") {
+              return candidate
+            }
+          }
+          None => ()
+        }
+    }
+  }
+  match @env.current_dir() {
+    Some(cwd) => cwd
+    None => fail("Cannot determine current working directory")
+  }
+}
+
+///|
+fn get_home_dir() -> String? {
+  match @env.get_env_var("HOME") {
+    Some(h) if !h.is_empty() => Some(h)
+    _ => @env.get_env_var("USERPROFILE")
+  }
+}
+
+///|
+async fn find_esp_idf() -> Unit {
+  let home_path = match get_home_dir() {
+    Some(h) => h
+    None => {
+      println("cannot find esp-idf in your system")
+      @env.exit(1)
+    }
+  }
+  let esp = "\{home_path}/.espressif"
+  if !@fs.exists(esp) {
+    println("cannot find esp-idf in your system")
+    @env.exit(1)
+  }
+
+  let esp_idf_json_path = "\{esp}/esp_idf.json"
+  let esp_idf_json = read_json_object(esp_idf_json_path)
+
+  let idf_installed = match esp_idf_json.get("idfInstalled") {
+    Some(Object(map)) => map
+    _ => {
+      println("cannot find esp-idf in your system")
+      @env.exit(1)
+    }
+  }
+
+  let mut esp_idf_path : String? = None
+  for _, entry in idf_installed {
+    match entry {
+      Object(info) =>
+        match info.get("version") {
+          Some(String(v)) if v == "5.4.1" =>
+            match info.get("path") {
+              Some(String(p)) => {
+                println("found esp-idf \{v} in \{p}")
+                esp_idf_path = Some(p)
+                break
+              }
+              _ => ()
+            }
+          _ => ()
+        }
+      _ => ()
+    }
+  }
+
+  let esp_idf_path = match esp_idf_path {
+    Some(p) => p
+    None => {
+      println("only support esp-idf 5.4.1, but cannot find it")
+      @env.exit(1)
+    }
+  }
+
+  let export_sh_path = "\{esp_idf_path}/export.sh"
+  let bash_res = @process.run(
+    "/bin/bash",
+    [
+      "-c",
+      "source \"\{export_sh_path}\" >/dev/null 2>&1 && which riscv32-esp-elf-gcc",
+    ],
+    stdout=Collect,
+    stderr=Collect,
+    accepted_exit_code=_ => true,
+  )
+  let riscv32_esp_elf_gcc_path = bash_res.stdout_text().trim().to_owned()
+
+  let module_root_dir = resolve_module_root_dir()
+  let app_root_dir = @path.Path(module_root_dir)
+    .dirname()
+    .dirname()
+    .dirname()
+    .to_string()
+
+  let cc_flags = make_include_list(esp_idf_path, app_root_dir, "esp32c3").join(
+    " ",
+  )
+
+  for component in components {
+    let pkg_path = "\{module_root_dir}/src/components/\{component}/moon.pkg.json"
+    let pkg_json = read_json_object(pkg_path)
+    match pkg_json.get("link") {
+      Some(Object(link_obj)) =>
+        match link_obj.get("native") {
+          Some(Object(native_obj)) => {
+            if is_falsy_json(native_obj.get("cc")) {
+              native_obj["cc"] = Json::string(riscv32_esp_elf_gcc_path)
+            }
+            if is_falsy_json(native_obj.get("stub-cc")) {
+              native_obj["stub-cc"] = Json::string(riscv32_esp_elf_gcc_path)
+            }
+            if is_falsy_json(native_obj.get("stub-cc-flags")) {
+              native_obj["stub-cc-flags"] = Json::string(cc_flags)
+            }
+          }
+          _ => fail("Missing 'link.native' object in \{pkg_path}")
+        }
+      _ => fail("Missing 'link' object in \{pkg_path}")
+    }
+    write_json_object(pkg_path, pkg_json)
+  }
+
+  let makefile_path = "\{app_root_dir}/Makefile"
+  if !@fs.exists(makefile_path) {
+    let used = get_imported_components(app_root_dir)
+    let stubs : Array[String] = []
+    for component in used {
+      stubs.push(
+        "\t    ./target/native/release/build/.mooncakes/\{CURRENT_MODULE_NAME}/components/\{component}/moonbit_esp32_\{component}_stub.o \\",
+      )
+    }
+    let esp_idf_ar_path = riscv32_esp_elf_gcc_path.replace_all(
+      old="riscv32-esp-elf-gcc",
+      new="riscv32-esp-elf-ar",
+    )
+    let makefile_content = render_makefile(
+      export_sh_path,
+      riscv32_esp_elf_gcc_path,
+      esp_idf_ar_path,
+      stubs.join("\n"),
+    )
+    @fs.write_text(
+      makefile_path,
+      makefile_content,
+      create_mode=CreateOrTruncate,
+    )
+  }
+
+  let main_pkg_path = "\{app_root_dir}/src/main/moon.pkg.json"
+  let main_pkg = read_json_object(main_pkg_path)
+  let link_obj = match main_pkg.get("link") {
+    Some(Object(m)) => m
+    _ => {
+      let m : Map[String, Json] = Map([])
+      main_pkg["link"] = Json::object(m)
+      m
+    }
+  }
+  let native_obj = match link_obj.get("native") {
+    Some(Object(m)) => m
+    _ => {
+      let m : Map[String, Json] = Map([])
+      link_obj["native"] = Json::object(m)
+      m
+    }
+  }
+  if is_falsy_json(native_obj.get("cc")) {
+    native_obj["cc"] = Json::string(riscv32_esp_elf_gcc_path)
+  }
+  if is_falsy_json(native_obj.get("stub-cc")) {
+    native_obj["stub-cc"] = Json::string(riscv32_esp_elf_gcc_path)
+  }
+  if is_falsy_json(native_obj.get("cc-flags")) {
+    native_obj["cc-flags"] = Json::string(user_main_cc_flags.join(" "))
+  }
+  write_json_object(main_pkg_path, main_pkg)
+
+  create_moonbit_esp32_template_project(app_root_dir)
+}
+
+///|
+async fn is_macos() -> Bool {
+  try {
+    let res = @process.run("uname", ["-s"], stdout=Collect, stderr=Discard, accepted_exit_code=_ => {
+      true
+    })
+    res.stdout_text().trim() == "Darwin"
+  } catch {
+    _ => false
+  }
+}
+
+///|
+fn main {
+  if !is_macos() {
+    println("Only tested on macOS, other systems may have issues")
+  }
+  find_esp_idf()
+}
