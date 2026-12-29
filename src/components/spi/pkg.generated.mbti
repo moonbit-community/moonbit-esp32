@@ -1,0 +1,34 @@
+// Generated file, DON'T EDIT IT
+package "moonbitlang/esp32/components/spi"
+
+// Values
+pub fn spi_bus_initialize(SPI_HOST_DEVICE, SPI_BUS_CONFIG, SPI_COMMON_DMA) -> Int32
+
+// Errors
+
+// Types and methods
+pub(all) struct SPI_BUS_CONFIG {
+  sclk_io_num : Int32
+  mosi_io_num : Int32
+  miso_io_num : Int32
+  quadwp_io_num : Int32
+  quadhd_io_num : Int32
+  max_transfer_sz : Int32
+  flags : UInt32
+}
+
+pub(all) enum SPI_COMMON_DMA {
+  SPI_DMA_DISABLED
+  SPI_DMA_CH_AUTO
+}
+pub fn SPI_COMMON_DMA::to_int(Self) -> Int32
+
+pub(all) enum SPI_HOST_DEVICE {
+  SPI1_HOST
+  SPI2_HOST
+}
+pub fn SPI_HOST_DEVICE::to_int(Self) -> Int32
+
+// Type aliases
+
+// Traits

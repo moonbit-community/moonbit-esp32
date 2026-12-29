@@ -1,0 +1,49 @@
+// Generated file, DON'T EDIT IT
+package "moonbitlang/esp32/components/timer"
+
+import {
+  "moonbitlang/core/ref",
+  "moonbitlang/esp32/error",
+}
+
+// Values
+pub fn esp_timer_create(() -> Unit) -> ESPTimer
+
+pub fn esp_timer_deinit() -> Unit raise @error.ESPError
+
+pub fn esp_timer_delete(ESPTimer) -> Unit raise @error.ESPError
+
+pub fn esp_timer_early_init() -> Unit raise @error.ESPError
+
+pub fn esp_timer_get_expiry_time(ESPTimer, @ref.Ref[UInt64]) -> Unit raise @error.ESPError
+
+pub fn esp_timer_get_next_alarm() -> Int64
+
+pub fn esp_timer_get_next_alarm_for_wake_up() -> Int64
+
+pub fn esp_timer_get_period(ESPTimer, @ref.Ref[UInt64]) -> Unit raise @error.ESPError
+
+pub fn esp_timer_get_time() -> Int64
+
+pub fn esp_timer_init() -> Unit raise @error.ESPError
+
+pub fn esp_timer_is_active(ESPTimer) -> Bool
+
+pub fn esp_timer_isr_dispatch_need_yield() -> Unit
+
+pub fn esp_timer_restart(ESPTimer, Int64) -> Int32
+
+pub fn esp_timer_start_once(ESPTimer, Int64) -> Int32
+
+pub fn esp_timer_start_periodic(ESPTimer, Int64) -> Int32
+
+pub fn esp_timer_stop(ESPTimer) -> Unit raise @error.ESPError
+
+// Errors
+
+// Types and methods
+type ESPTimer
+
+// Type aliases
+
+// Traits
